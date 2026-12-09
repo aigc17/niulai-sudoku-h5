@@ -2,8 +2,9 @@
  * [INPUT]: CellState, LevelData, UserProfile, GameStatus, ConflictInfo - 引用自 src/types.ts
  *          QueensSolver - 引用自 src/core/solver.ts, getLevelById - 引用自 src/core/levels.ts
  *          soundManager - 引用自 src/audio/soundManager.ts
+ *          HintEngine - 生成绑定当前棋盘的推导提示
  * [OUTPUT]: GameStateManager 响应式状态机类及 gameState 单例
- * [POS]: 全局响应式状态机与业务逻辑枢纽，驱动数据流、撤销栈、倒计时与持久化
+ * [POS]: 驱动落子、倒计时与持久化。成功换盘时清除旧盘提示和动画坐标。
  *
  * [自指声明]
  * 1. 一旦我被更新，必须更新本文件 Header
@@ -100,6 +101,9 @@ export class GameStateManager {
     );
     this.history = [];
     this.conflicts = [];
+    this.activeDeductiveHint = null;
+    this.lastErrorCell = null;
+    this.lastPopCell = null;
     this.status = 'PLAYING';
     this.timeRemaining = this.currentLevel.initialTime || 209;
     this.remainingPonies = this.currentLevel.targetCount || this.currentLevel.size;
